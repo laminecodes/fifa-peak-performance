@@ -1,0 +1,219 @@
+---
+title: "Data Proposal"
+author: 
+  - Lamine Diaby
+  - Solomon Meshesha
+  - Yonas Wouhibe
+  - Jordan Alonge
+format: pdf
+---
+
+**Group #5**
+
+## Introduction
+
+This project explores player data from the FIFA 21, 22, and 23 video-game databases.
+
+Our goal is to analyze trends in player overall ratings, potential ratings over time using three publicly available datasets from Kaggle.
+
+We chose this topic because soccer (football) provides rich, structured data that connects quantitative variables (e.g., age, height, weight, overall ratings) with categorical information (e.g., nationality).
+
+By comparing consecutive FIFA releases, we can examine questions such as:
+
+-   At what age do players reach their peak ratings?\
+-   How does height relate to performance?\
+-   Which nationalities consistently produce the highest-rated or tallest players?
+
+## 1. Find at least three data sets:
+
+Linked are the three chosen datasets that align with the project criteria: [FIFA 21](https://www.kaggle.com/datasets/cashncarry/fifa-21-players-teams-full-database) [FIFA 22](https://www.kaggle.com/datasets/cashncarry/fifa-22-complete-player-dataset) [FIFA 23](https://www.kaggle.com/datasets/cashncarry/fifa-23-complete-player-dataset).
+
+## 2. Document your datasets:
+
+**Link:** [DATS Final Project: FIFA 21-23 Data Dictionary](https://docs.google.com/spreadsheets/d/1LnzTjoia6FurzNmnLcW930fPpnKgNzVswSCDtca0JQ8/edit?usp=sharing)
+
+The following code imports our shared Google Sheet (containing the three tabs *Fifa 21*, *Fifa 22*, and *Fifa 23*) into R using the `googlesheets4` package and previews the first 10 rows of each dataset.
+
+```{r}
+#| label: read-fifa-sheets
+#| message: false
+#| warning: false
+#| echo: false
+
+library(googlesheets4)
+library(knitr)
+
+# Allow public read access
+
+gs4_deauth()
+
+# Read each sheet directly from Google Sheets
+
+fifa21 <- read_sheet("1LnzTjoia6FurzNmnLcW930fPpnKgNzVswSCDtca0JQ8", sheet = "Fifa 21")
+fifa22 <- read_sheet("1LnzTjoia6FurzNmnLcW930fPpnKgNzVswSCDtca0JQ8", sheet = "Fifa 22")
+fifa23 <- read_sheet("1LnzTjoia6FurzNmnLcW930fPpnKgNzVswSCDtca0JQ8", sheet = "Fifa 23")
+```
+
+```{r}
+#| label: preview-fifa21
+#| echo: false
+#| fig-cap: "Preview of the FIFA 21 tab (first 10 rows)."
+kable(head(fifa21, 10))
+```
+
+```{r}
+#| label: preview-fifa22
+#| echo: false
+#| fig-cap: "Preview of the FIFA 22 tab (first 10 rows)."
+kable(head(fifa22, 10))
+```
+
+```{r}
+#| label: preview-fifa23
+#| echo: false
+#| fig-cap: "Preview of the FIFA 23 tab (first 10 rows)."
+kable(head(fifa23, 10))
+```
+
+------------------------------------------------------------------------
+
+## 3. Assess data quality:
+
+We briefly examined the FIFA 21, 22, and 23 datasets to understand their structure and completeness. Each dataset contains thousands of players and includes variables such as Age, Height, Weight, Nationality, Overall, and Potential.
+
+We checked for missing values (there are none) and duplicate rows to identify potential issues. The data appear mostly clean, but we noticed some duplicate rows that we will need to remove.
+
+### Cleaning Plan:
+
+-   Remove duplicate rows using the 'duplicated()' function.
+
+## 4. Merge Plan
+
+Each of our three datasets (FIFA 21, 22, and 23) includes the same core variables — ID, FullName, Age, Height, Weight, Nationality, Overall, and Potential.
+
+Most of our analysis will focus on trends within each dataset individually. However, to compare how player performance changes over time, we plan to **merge** the three datasets using an **inner join** on the ID variable, which uniquely identifies each player across FIFA editions.
+
+This join will allow us to track players’ Overall and Potential ratings across multiple years and visualize changes for those who appear in all three datasets. Players who retired or were added later will be excluded from the merged table, since they do not exist in all three datasets.
+
+## 5. Early visual exploration
+
+Load packages and read the datasets
+
+```{r}
+#| label: load-data
+#| message: false
+#| warning: false
+#| echo: true
+
+library(dplyr)
+library(ggplot2)
+
+fifa21 <- read.csv("players_fifa21.csv")
+fifa22 <- read.csv("players_fifa22.csv")
+fifa23 <- read.csv("players_fifa23.csv")
+```
+
+Create a summary of the data by Nationality
+
+```{r}
+fifa21_summary <- fifa21 %>%
+  group_by(Nationality) %>%
+  summarise(
+    Players = n()
+  )
+```
+
+Top 5 Countries by Number of FIFA Players
+
+```{r}
+top_countries <- fifa21_summary %>%
+  top_n(5, Players)
+```
+
+Summary Visualization with a Histogram
+
+```{r}
+ggplot(top_countries, aes(x = reorder(Nationality, -Players), y = Players)) +
+  geom_bar(stat = "identity", fill = "chartreuse4") +
+  labs(
+    x = "Country",
+    y = "Number of Players",
+    title = "Top 5 Countries by Number of FIFA Players",
+    caption = "Source: Kaggle"
+  ) +
+  theme_minimal()
+```
+
+## 6. Research questions
+
+We each created five research questions of curiosity based on the data:
+
+**Lamine Diaby:**
+
+1.  At what age do soccer players reach their peak overall rating across Fifa 21-23?
+
+2.  How does player height relate to Fifa overall Ratings?
+
+3.  Which nationality has the highest average overall ratings across Fifa 21- 23, and how consistent are they over time?
+
+4.  Which nationality has the highest average potential ratings across Fifa 21- 23?
+
+5.  Which nationality has the tallest average player height, and how has it changed between Fifa 21-23.
+
+**Yonas Wouhibe:**
+
+1.  Which Positions on FIFA have the highest average value?
+
+2.  What is the difference in value between the highest value Defender and Attacker?
+
+3.  What is the median age of a player rated 90+ across FIFA 21-23?
+
+4.  Which Countries have the highest number of 85+ potential players?
+
+5.  At what age has the highest average potential across Fifa 21-23?
+
+**Jordan Alonge:**
+
+1.  What is the age of the oldest player across Fifa 21-23?
+
+2.  Which country has produced the most players across Fifa 21-23?
+
+3.  Who is the most expensive player across Fifa 21-23?
+
+4.  Which players have the highest potential rating across Fifa 21-23?
+
+5.  Which players weigh the least across Fifa 21-23?
+
+**Solomon Meshesha:**
+
+1.  How does a player's age play a role in their ratings overall, and is there a specific age where their rating was at its highest?
+
+2.  Do the physical attributes of a player change by the different nationality the player is?
+
+3.  Could the naming of the players going from Name to Full name affect the ability to merge the three datasets?
+
+4.  Does the weight of the players play a role in the overall, and how does that affect the players that are older?
+
+5.  Do taller and more developed players reach their peak potential at a quicker rate than the average player?
+
+As a group, we decided on these three research questions:
+
+1.  At what age do soccer players reach their peak overall rating across Fifa 21-23?
+
+2.  How does player height relate to Fifa overall Ratings?
+
+3.  Which nationality has the highest average overall ratings across Fifa 21- 23, and how consistent are they over time?
+
+## 7. Group logistics
+
+Our roles for the project are as follows:
+
+**Data Leads** -  Lamine Diaby
+
+**Data Cleaning** - Yonas Wouhibe
+
+**Data Documentation** - Solomon Meshesha
+
+**Data Visualization** - Jordan Alonge
+
+We will store our data in Posit Cloud and use Google Drive to collaborate.
